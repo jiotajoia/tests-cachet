@@ -64,3 +64,15 @@ it('can scope to components with a specific status', function () {
     expect(Component::query()->count())->toEqual(2)
         ->and(Component::query()->status(ComponentStatusEnum::performance_issues)->count())->toEqual(1);
 });
+
+it('active incidents check works', function () {
+    $component = Component::factory()->create();
+
+    expect($component->hasActiveIncident())->toBeFalse();
+
+    $incident = Incident::factory()->create();
+
+    $component->incidents()->attach($incident);
+
+    expect($component->fresh()->hasActiveIncident())->toBeTrue();
+});

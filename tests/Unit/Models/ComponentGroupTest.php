@@ -1,7 +1,9 @@
 <?php
 
 use Cachet\Enums\ResourceVisibilityEnum;
+use Cachet\Models\Component;
 use Cachet\Models\ComponentGroup;
+use Cachet\Models\Incident;
 
 it('can have components', function () {
     $group = ComponentGroup::factory()->hasComponents(2)->create();
@@ -21,3 +23,28 @@ it('can scope to a specific visibility', function () {
         ->and(ComponentGroup::query()->visibility(ResourceVisibilityEnum::guest)->count())->toBe(1)
         ->and(ComponentGroup::query()->visibility(ResourceVisibilityEnum::hidden)->count())->toBe(1);
 });
+
+it('active incidents checks works', function () {
+    $group = ComponentGroup::factory()->create();
+
+    expect($group->hasActiveIncident())->toBeFalse();
+
+    $group->components()->save(Component::factory()->create());
+
+    expect($group->hasActiveIncident())->toBeFalse();
+
+    $group->components->first()->incidents()->attach(
+        Incident::factory()->state(['status' => 1])->create(),
+        ['component_status' => 1]
+    );
+
+    expect($group->hasActiveIncident())->toBeTrue();
+});
+
+// it('can determine if it is collapsible', function () {
+//     $collapsible = ComponentGroup::factory()->state(['collapsed' => 'collapsed'])->create();
+//     $notCollapsible = ComponentGroup::factory()->state(['collapsed' => 'expanded'])->create();
+
+//     expect($collapsible->isCollapsible())->toBeTrue()
+//         ->and($notCollapsible->isCollapsible())->toBeFalse();
+// });
