@@ -28,3 +28,13 @@ it('can retrieve the user from the request', function () {
     expect($user)->is(Cachet::user($request));
     expect(Cachet::user())->toBeNull();
 });
+
+it(' validation errors when login fields are missing', function () {
+    $response = $this->post('/auth/login', [
+        'email' => '', 
+        'password' => '',        
+    ]);
+     $response
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['email', 'password']);
+});
