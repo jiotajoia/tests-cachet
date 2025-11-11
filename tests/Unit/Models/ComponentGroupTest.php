@@ -29,17 +29,23 @@ it('active incidents checks works', function () {
 
     expect($group->hasActiveIncident())->toBeFalse();
 
-    $group->components()->save(Component::factory()->create());
+    $component = Component::factory()->create([
+        'component_group_id' => $group->id,
+    ]);
 
     expect($group->hasActiveIncident())->toBeFalse();
 
-    $group->components->first()->incidents()->attach(
-        Incident::factory()->state(['status' => 1])->create(),
-        ['component_status' => 1]
-    );
+    Incident::factory()->create([
+        'status' => 1,
+        'component_id' => $component->id,
+    ]);
+
+    $group->load('components');
 
     expect($group->hasActiveIncident())->toBeTrue();
 });
+
+
 
 // it('can determine if it is collapsible', function () {
 //     $collapsible = ComponentGroup::factory()->state(['collapsed' => 'collapsed'])->create();
